@@ -10,7 +10,20 @@ const Teacher = require("../models/Teacher");
     await Sequelize.authenticate();
     console.log("Database connected");
 
-    await Sequelize.sync({ alter: true });
+    // Disable FK checks so tables can be dropped in any order
+    await Sequelize.query('SET FOREIGN_KEY_CHECKS = 0');
+    console.log("Foreign key checks disabled");
+
+    // Drop all tables
+    await Sequelize.drop();
+    console.log("All tables dropped");
+
+    // Re-enable FK checks
+    await Sequelize.query('SET FOREIGN_KEY_CHECKS = 1');
+    console.log("Foreign key checks enabled");
+
+    // Recreate all tables fresh
+    await Sequelize.sync({ force: true });
     console.log("Migration completed successfully");
 
     process.exit();
